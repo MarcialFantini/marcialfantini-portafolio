@@ -2,7 +2,6 @@
 import Layout from "../../layouts/Layout.astro";
 import SubHero from "../../components/sub/SubHero.astro";
 import Field from "../../components/sub/Field.astro";
-import Destacados from "../../components/proyectos/Destacados.astro";
 import ProyectoTile from "../../components/proyectos/ProyectoTile.astro";
 import { capturaDe } from "../../components/proyectos/capturas";
 import CierreDiagnostico from "../../components/proyectos/CierreDiagnostico.astro";
@@ -23,12 +22,18 @@ const proyectos = (await getPublishedProjects())
   }));
 const empty = proyectos.length === 0;
 
-const featuredIds = new Set<string>(FEATURED.map((f) => f.id));
-// Remaining demos, ordered by group so the full list reads grouped even without the filter.
+// One list with every demo: the three strongest first and large, then the rest ordered by group,
+// so the full list reads grouped even without the filter.
+const featuredIds: string[] = FEATURED.map((f) => f.id);
+const destacados = featuredIds.flatMap((id) => proyectos.filter((p) => p.id === id));
 const resto = proyectos
-  .filter((p) => !featuredIds.has(p.id))
+  .filter((p) => !featuredIds.includes(p.id))
   .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group));
-const grupos = GROUP_ORDER.map((key) => ({ key, label: GROUPS[key].label, n: resto.filter((p) => p.group === key).length })).filter((g) => g.n > 0);
+const lista = [
+  ...destacados.map((p, i) => ({ ...p, size: i === 0 ? ("lead" as const) : ("half" as const) })),
+  ...resto.map((p) => ({ ...p, size: undefined })),
+];
+const grupos = GROUP_ORDER.map((key) => ({ key, label: GROUPS[key].label, n: lista.filter((p) => p.group === key).length })).filter((g) => g.n > 0);
 ---
 
 <Layout
@@ -50,16 +55,14 @@ const grupos = GROUP_ORDER.map((key) => ({ key, label: GROUPS[key].label, n: res
     </Fragment>
   </SubHero>
 
-  {!empty && <Destacados field="mist" items={proyectos} />}
-
-  {resto.length > 0 && (
-    <Field field="paper" id="rubros" lead={`${resto.length} demos más, de gestión interna a sitios. Elegí el tipo de sistema que te interesa.`}>
+  {!empty && (
+    <Field field="paper" id="rubros" lead="De gestión interna a sitios web. Elegí el tipo de sistema que te interesa. Lo que ves en cada pantalla son datos de ejemplo.">
       <Fragment slot="title">PARA <small>cada</small> RUBRO</Fragment>
 
       <div class="pi-filter" data-pi-filter hidden>
         <p class="pi-filter__t" id="pi-filter-t">Tipo de sistema</p>
         <div class="pi-filter__btns" role="group" aria-labelledby="pi-filter-t">
-          <button type="button" class="pi-chip" data-key="all" aria-pressed="true">Todos <span class="pi-chip__n">{resto.length}</span></button>
+          <button type="button" class="pi-chip" data-key="all" aria-pressed="true">Todos <span class="pi-chip__n">{lista.length}</span></button>
           {grupos.map((g) => (
             <button type="button" class="pi-chip" data-key={g.key} aria-pressed="false">{g.label} <span class="pi-chip__n">{g.n}</span></button>
           ))}
@@ -68,7 +71,7 @@ const grupos = GROUP_ORDER.map((key) => ({ key, label: GROUPS[key].label, n: res
       </div>
 
       <ul class="pi-grid" role="list" data-pi-grid>
-        {resto.map((p) => (
+        {lista.map((p) => (
           <ProyectoTile
             href={`/proyectos/${p.id}`}
             nombre={p.nombre}
@@ -77,6 +80,7 @@ const grupos = GROUP_ORDER.map((key) => ({ key, label: GROUPS[key].label, n: res
             group={p.group}
             groupLabel={GROUPS[p.group].label}
             img={capturaDe(p.id)}
+            size={p.size}
           />
         ))}
       </ul>
@@ -107,9 +111,14 @@ const grupos = GROUP_ORDER.map((key) => ({ key, label: GROUPS[key].label, n: res
   .pi-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 3rem var(--gutter); }
   @media (min-width: 640px) {
     .pi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pi-grid > :global(:is(.tile--lead, .tile--half)) { grid-column: 1 / -1; }
   }
+  /* Six columns: the lead takes all of them, the other large ones three each, the rest two each. */
   @media (min-width: 1024px) {
-    .pi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 4rem; }
+    .pi-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 4rem; }
+    .pi-grid > :global(*) { grid-column: span 2; }
+    .pi-grid > :global(.tile--lead) { grid-column: 1 / -1; }
+    .pi-grid > :global(.tile--half) { grid-column: span 3; }
   }
 </style>
 

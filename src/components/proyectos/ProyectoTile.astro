@@ -13,12 +13,14 @@ interface Props {
   headingLevel?: 2 | 3;
   /** Real screenshot of the project; replaces the drawn motif when present. */
   img?: ImageMetadata;
+  /** Large variants: "lead" spans the grid (image beside the text on desktop), "half" takes half of it. */
+  size?: "lead" | "half";
 }
-const { href, nombre, rubro, linea, group, groupLabel, headingLevel = 3, img } = Astro.props;
+const { href, nombre, rubro, linea, group, groupLabel, headingLevel = 3, img, size } = Astro.props;
 const H = `h${headingLevel}` as "h2" | "h3";
 ---
 
-<li class="tile" data-group={group}>
+<li class:list={["tile", size && `tile--${size}`]} data-group={group}>
   <a class="tile__link" href={href}>
     <div class:list={["tile__vis", `tile__vis--${group}`]} aria-hidden="true">
       {img && <img class="tile__shot" src={img.src} width={img.width} height={img.height} alt="" loading="lazy" decoding="async" />}
@@ -99,6 +101,16 @@ const H = `h${headingLevel}` as "h2" | "h3";
   .tile__line { font-size: var(--step-body); line-height: 1.45; max-width: 40ch; }
   .tile__go { margin-top: 0.3rem; font-weight: 500; text-decoration: underline; text-underline-offset: 0.25em; }
   .tile__arr { display: inline-block; transition: transform 0.35s var(--ease-out-expo); }
+
+  :is(.tile--lead, .tile--half) .tile__name { font-size: clamp(1.875rem, 1.4rem + 1.6vw, 2.75rem); }
+  @media (min-width: 1024px) {
+    .tile--lead .tile__link { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); grid-template-rows: 1fr repeat(4, auto); column-gap: 2rem; }
+    .tile--lead .tile__vis { grid-column: 1; grid-row: 1 / -1; margin-bottom: 0; }
+    .tile--lead .tile__rubro { grid-column: 2; grid-row: 2; }
+    .tile--lead .tile__name { grid-column: 2; grid-row: 3; }
+    .tile--lead .tile__line { grid-column: 2; grid-row: 4; }
+    .tile--lead .tile__go { grid-column: 2; grid-row: 5; }
+  }
   @media (hover: hover) {
     .tile__link:hover .tile__vis { transform: translateY(-6px); }
     .tile__link:hover .tile__arr { transform: translateX(0.4rem); }
