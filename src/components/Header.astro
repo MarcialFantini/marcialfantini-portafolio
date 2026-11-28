@@ -8,6 +8,7 @@ const navItems = [
   ...((await hasPublishedProjects()) ? [{ href: "/proyectos", label: "Proyectos" }] : []),
   ...((await hasPublishedPosts()) ? [{ href: "/blog", label: "Blog" }] : []),
   { href: "/sobre-mi", label: "Sobre mí" },
+  { href: "/contacto", label: "Contacto" },
 ];
 
 const pathname = Astro.url.pathname;
@@ -93,7 +94,7 @@ const isActive = (href: string) => pathname === href || pathname.startsWith(href
     line-height: 1;
     color: var(--color-fg);
   }
-  .sh__nav { display: none; gap: 1.75rem; margin-left: auto; }
+  .sh__nav { display: none; gap: 1.5rem; margin-left: auto; }
   .sh__cta { display: none; min-height: 2.75rem; padding-block: 0.5rem; white-space: nowrap; }
   /* Full label only where the bar has room for it */
   .sh__cta-full { display: none; }
@@ -135,12 +136,14 @@ const isActive = (href: string) => pathname === href || pathname.startsWith(href
     text-decoration: none;
   }
 
-  @media (min-width: 768px) {
+  /* Desktop bar from 960px: below that, five links plus the button do not fit on one line */
+  @media (min-width: 960px) {
     .sh__nav { display: flex; }
     .sh__cta { display: inline-flex; }
     .sh__menu, .sh__sheet { display: none; }
   }
   @media (min-width: 1100px) {
+    .sh__nav { gap: 1.75rem; }
     .sh__cta-short { display: none; }
     .sh__cta-full { display: inline; }
   }

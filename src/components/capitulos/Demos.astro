@@ -30,6 +30,12 @@ const FEATURED = [
     slot: "lead",
     Ui: StockUI,
     line: "Stock por depósito siempre al día, con aviso de reposición antes de que falte mercadería.",
+    // What the lead screen shows, read top to bottom; fills the column beside the tall window on desktop.
+    detail: [
+      "Pestañas por depósito: Central, Norte y mercadería en tránsito.",
+      "Cada producto contra su mínimo, con aviso cuando baja.",
+      "Ingresos registrados con su remito, sin planilla aparte.",
+    ],
   },
   {
     id: "dashboard-ventas",
@@ -78,6 +84,11 @@ const others = demos
               <span class="card__sector">{c.sector}</span>
               <span class="card__name">{c.nombre}</span>
               <span class="card__line">{c.line}</span>
+              {"detail" in c && c.detail && (
+                <span class="card__detail">
+                  {c.detail.map((d) => <span class="card__item">{d}</span>)}
+                </span>
+              )}
               {c.href && <span class="card__go">Ver el sistema <span class="card__arr" aria-hidden="true">→</span></span>}
             </div>
           </>
@@ -125,6 +136,10 @@ const others = demos
   .card__sector { font-size: 1rem; color: var(--color-soft); }
   .card__name { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem); line-height: 1; }
   .card__line { font-size: var(--step-body); line-height: 1.45; max-width: 38ch; }
+  /* Supporting detail: only shown beside the lead window on desktop, where the column has room for it. */
+  .card__detail { display: none; }
+  .card__item { position: relative; padding-left: 1.1rem; font-size: var(--step-body); line-height: 1.4; }
+  .card__item::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 0.5rem; height: 0.5rem; background: var(--color-accent); }
   .card__go { margin-top: 0.4rem; font-weight: 500; text-decoration: underline; text-underline-offset: 0.25em; }
   .card__arr { display: inline-block; transition: transform 0.35s var(--ease-out-expo); }
   a.card__link:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 6px; }
@@ -152,7 +167,13 @@ const others = demos
     /* One large lead interface with its caption beside it, then two smaller ones on offset rows */
     .cards { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 2rem; row-gap: 5rem; align-items: start; }
     .card--lead { grid-column: 1 / -1; }
-    .card--lead .card__link { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); column-gap: 2rem; align-items: end; }
+    /* Caption top-aligned with the window and carrying the detail list, so the column beside it is used. */
+    .card--lead .card__link { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); column-gap: 2.5rem; align-items: start; }
+    .card--lead .card__cap { gap: 0.5rem; padding-top: 0.25rem; }
+    .card--lead .card__detail {
+      display: grid; gap: 0.75rem; margin-top: 1rem; padding-top: 1.25rem;
+      border-top: 1px solid var(--color-surface-2);
+    }
     .card--left { grid-column: 1 / span 5; }
     .card--right { grid-column: 7 / -1; margin-top: 6rem; }
   }

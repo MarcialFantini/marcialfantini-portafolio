@@ -1,0 +1,106 @@
+---
+/* Drawn sample of what the client receives at step 2: a one-page proposal.
+   Everything is illustrative: no client, no real price (amounts are drawn as blanks, never digits).
+   Static and complete without JS; Proceso.astro reveals it once on entry. */
+const etapas = [
+  { t: "Stock y pedidos en un solo lugar", e: "Panel de stock con alertas de mínimo", mark: "lime" },
+  { t: "Pedidos conectados con la tienda", e: "Cada pedido entra solo, sin cargarlo a mano", mark: "cornflower" },
+  { t: "Tablero del negocio", e: "Ventas y pedidos del mes en una pantalla", mark: "night" },
+];
+---
+
+<figure class="pp" data-doc>
+  <div
+    class="pp__sheet"
+    role="img"
+    aria-label="Ejemplo ilustrativo de propuesta: el problema en una línea, tres etapas con un entregable cada una y un total cerrado. Los montos no son reales."
+  >
+    <div class="pp__head">
+      <span class="pp__title">Propuesta</span>
+      <span class="pp__tag">Ejemplo ilustrativo</span>
+    </div>
+
+    <div class="pp__block">
+      <span class="pp__label">El problema</span>
+      <p class="pp__problem">Los pedidos se cargan dos veces y el stock nunca coincide con el depósito.</p>
+    </div>
+
+    <div class="pp__block">
+      <span class="pp__label">Etapas</span>
+      <ol class="pp__stages">
+        {
+          etapas.map((s, i) => (
+            <li class="pp__stage">
+              <span class={`pp__n pp__n--${s.mark}`}>{i + 1}</span>
+              <span class="pp__stxt">
+                <b>{s.t}</b>
+                <span>Entregable: {s.e}</span>
+              </span>
+              <span class="pp__amt"><small>USD</small><i></i></span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="pp__total">
+      <span>Total cerrado</span>
+      <span class="pp__amt pp__amt--total"><small>USD</small><i></i></span>
+    </div>
+
+    <div class="pp__foot">
+      <span>Por escrito y por etapas</span>
+      <span>Precio cerrado, sin sorpresas</span>
+    </div>
+  </div>
+  <figcaption class="pp__cap">Lo que recibís en el paso 2. Contenido y montos de ejemplo.</figcaption>
+</figure>
+
+<style>
+  .pp { margin: 0; display: grid; gap: 0.75rem; }
+  .pp__sheet {
+    display: grid; gap: 1.1rem; padding: clamp(1rem, 0.7rem + 1.4vw, 1.6rem);
+    background: #fff; color: var(--color-ink);
+    font-size: 0.875rem; line-height: 1.35;
+  }
+
+  .pp__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding-bottom: 0.9rem; border-bottom: 3px solid var(--color-ink); }
+  .pp__title { font-family: var(--font-display); font-weight: 600; font-size: clamp(2rem, 1.6rem + 1.4vw, 2.6rem); line-height: 0.9; text-transform: uppercase; }
+  .pp__tag { flex: none; padding: 0.2rem 0.5rem; font-size: 0.8125rem; font-weight: 500; background: var(--color-field-lime); }
+
+  .pp__block { display: grid; gap: 0.45rem; }
+  .pp__label { font-size: 0.8125rem; font-weight: 500; color: var(--color-soft); }
+  .pp__problem { margin: 0; font-size: 1rem; font-weight: 500; line-height: 1.3; text-wrap: pretty; }
+
+  .pp__stages { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .pp__stage {
+    display: grid; grid-template-columns: 1.9rem minmax(0, 1fr) auto; align-items: center; gap: 0.7rem;
+    padding: 0.55rem 0.6rem; background: var(--color-paper);
+  }
+  .pp__n {
+    display: grid; place-items: center; width: 1.9rem; aspect-ratio: 1; font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; line-height: 1;
+  }
+  .pp__n--lime { background: var(--color-field-lime); }
+  .pp__n--cornflower { background: var(--color-field-cornflower); }
+  .pp__n--night { background: var(--color-field-night); color: var(--color-paper); }
+  .pp__stxt { display: grid; gap: 0.1rem; min-width: 0; }
+  .pp__stxt b { font-weight: 600; }
+  .pp__stxt span { color: var(--color-soft); font-size: 0.8125rem; }
+
+  /* Amounts are drawn blanks: a label and a bar, never digits */
+  .pp__amt { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 500; }
+  .pp__amt small { font-size: 0.75rem; color: var(--color-soft); }
+  .pp__amt i { display: block; width: 2.6rem; height: 0.55rem; background: var(--color-surface-2); }
+
+  .pp__total {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: 0.7rem 0.8rem; background: var(--color-field-night); color: var(--color-paper);
+    font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; line-height: 1; text-transform: uppercase;
+  }
+  .pp__amt--total small { color: var(--color-paper); font-family: var(--font-sans); font-size: 0.8125rem; text-transform: none; }
+  .pp__amt--total i { width: 4.5rem; height: 0.8rem; background: var(--color-field-lime); }
+
+  .pp__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem 1rem; font-size: 0.8125rem; color: var(--color-soft); }
+
+  .pp__cap { font-size: var(--step-small); color: var(--color-ink); }
+</style>

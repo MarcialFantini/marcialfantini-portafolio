@@ -1,0 +1,183 @@
+---
+// Hero interface: one drawn system whose panels (stock, orders, collections) are cycled by the hero dots.
+// Every figure is sample data. Hooks read by Hero.astro: data-hpanel (one per panel), data-htab (tab strip),
+// and inside each panel .h-was / .h-now pairs that cross-fade when the panel gets the class `is-changed`.
+import Ventana from "./Ventana.astro";
+
+const TABS = ["Stock", "Pedidos", "Cobranzas"];
+
+const stock = [
+  { p: "Caja 30x40 reforzada", n: "47", low: true },
+  { p: "Cinta de embalar 48 mm", n: "86" },
+  { p: "Film stretch 50 cm", n: "12", after: "60", low: true },
+  { p: "Bolsa burbuja 30x40", n: "158" },
+];
+const pedidos = [
+  { id: "#4826", to: "Rosario", step: 1, state: "Recibido" },
+  { id: "#4821", to: "Córdoba", step: 2, state: "En preparación", after: "Despachado" },
+  { id: "#4819", to: "Santa Fe", step: 3, state: "Despachado" },
+  { id: "#4812", to: "Rafaela", step: 4, state: "Entregado" },
+];
+const cobranzas = [
+  { fc: "FC 0384", to: "Rosario", total: "$ 412.700", state: "Pendiente", after: "Cobrada" },
+  { fc: "FC 0379", to: "Córdoba", total: "$ 184.300", state: "Vence hoy", low: true },
+  { fc: "FC 0371", to: "Santa Fe", total: "$ 318.200", state: "Pendiente" },
+  { fc: "FC 0366", to: "Paraná", total: "$ 96.450", state: "Cobrada", done: true },
+];
+---
+
+<Ventana
+  ui="hero"
+  title="Gestión"
+  where="Stock, pedidos y cobranzas"
+  label="Pantalla de ejemplo de un sistema de gestión que reúne stock, pedidos y cobranzas en un mismo lugar"
+>
+  <div class="h-tabs">
+    {TABS.map((t, i) => <span class:list={["h-tab", i === 0 && "is-on"]} data-htab>{t}</span>)}
+  </div>
+
+  <div class="h-panels">
+    {/* Stock */}
+    <div class="h-panel is-active" data-hpanel>
+      <div class="h-head">
+        <span class="h-head__t">Depósito Central</span>
+        <span class="h-swap">
+          <span class="h-was"><b>2</b> bajo mínimo</span>
+          <span class="h-now"><b>1</b> bajo mínimo</span>
+        </span>
+      </div>
+      <div class="h-list">
+        {stock.map((r) => (
+          <div class="h-row">
+            <span class="h-name">{r.p}</span>
+            <span class="h-num">
+              {r.after ? (
+                <span class="h-swap"><b class="h-was">{r.n}</b><b class="h-now">{r.after}</b></span>
+              ) : (
+                <b>{r.n}</b>
+              )}
+            </span>
+            <span class="h-state">
+              {r.after ? (
+                <span class="h-swap"><span class="chip chip--low h-was">Bajo mínimo</span><span class="chip chip--new h-now">Repuesto</span></span>
+              ) : r.low ? (
+                <span class="chip chip--low">Bajo mínimo</span>
+              ) : (
+                <span class="soft">En stock</span>
+              )}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    {/* Orders */}
+    <div class="h-panel" data-hpanel>
+      <div class="h-head">
+        <span class="h-head__t">Pedidos de la semana</span>
+        <span class="h-swap">
+          <span class="soft h-was">Actualizado recién</span>
+          <span class="chip chip--new h-now">#4821 despachado</span>
+        </span>
+      </div>
+      <div class="h-list">
+        {pedidos.map((o) => (
+          <div class="h-row">
+            <span class="h-name"><b>{o.id}</b> {o.to}</span>
+            <span class="h-track" aria-hidden="true">
+              {[0, 1, 2, 3].map((s) => (
+                <span class="h-seg">
+                  {s < o.step && <span class:list={["h-seg__fill", o.step === 4 && "is-done"]} />}
+                  {o.after && s === o.step && <span class="h-seg__fill h-now" />}
+                </span>
+              ))}
+            </span>
+            <span class="h-state">
+              {o.after ? (
+                <span class="h-swap"><span class="h-was">{o.state}</span><span class="h-now h-moved">{o.after}</span></span>
+              ) : (
+                o.state
+              )}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    {/* Collections */}
+    <div class="h-panel" data-hpanel>
+      <div class="h-head">
+        <span class="h-head__t">Por cobrar</span>
+        <span class="h-swap">
+          <b class="h-was">$ 915.200</b>
+          <b class="h-now">$ 502.500</b>
+        </span>
+      </div>
+      <div class="h-list">
+        {cobranzas.map((c) => (
+          <div class="h-row">
+            <span class="h-name"><b>{c.fc}</b> <span class="soft">{c.to}</span></span>
+            <span class="h-num"><b>{c.total}</b></span>
+            <span class="h-state">
+              {c.after ? (
+                <span class="h-swap"><span class="soft h-was">{c.state}</span><span class="chip chip--new h-now">{c.after}</span></span>
+              ) : c.low ? (
+                <span class="chip chip--low">{c.state}</span>
+              ) : c.done ? (
+                <span class="chip">{c.state}</span>
+              ) : (
+                <span class="soft">{c.state}</span>
+              )}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</Ventana>
+
+<style>
+  .h-tabs { display: flex; gap: 2px; background: var(--color-field-mist); padding: 2px; justify-self: start; }
+  .h-tab { padding: 0.35rem 0.75rem; font-weight: 500; transition: background-color 0.3s, color 0.3s; }
+  .h-tab.is-on { background: var(--color-field-night); color: var(--color-paper); }
+
+  /* Panels share one grid cell, so the window keeps the height of the tallest one. */
+  .h-panels { display: grid; }
+  .h-panel { grid-area: 1 / 1; display: grid; gap: 0.75rem; align-content: start; opacity: 0; visibility: hidden; transition: opacity 0.45s var(--ease-out-quart, ease), visibility 0s 0.45s; }
+  .h-panel.is-active { opacity: 1; visibility: visible; transition: opacity 0.45s var(--ease-out-quart, ease); }
+
+  .h-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1rem; min-height: 1.75rem; }
+  .h-head__t { font-weight: 600; }
+  .h-head b, .h-num b, .h-name b { font-weight: 600; }
+
+  .h-list { display: grid; gap: 2px; }
+  .h-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto 6.75rem; align-items: center; gap: 0.75rem;
+    padding: 0.55rem 0.7rem; background: var(--color-paper); min-height: 2.6rem;
+  }
+  .h-name { font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .h-num { text-align: right; }
+  .h-state { text-align: right; font-weight: 500; }
+
+  .h-track { display: flex; gap: 3px; width: 4.5rem; }
+  .h-seg { position: relative; flex: 1; height: 0.5rem; background: var(--color-surface-2); overflow: hidden; }
+  .h-seg__fill { position: absolute; inset: 0; background: var(--color-accent); }
+  .h-seg__fill.is-done { background: var(--color-field-night); }
+  .h-moved { color: var(--color-accent); }
+
+  /* State change: two states stacked in one cell; `is-changed` on the panel cross-fades to the second. */
+  .h-swap { display: inline-grid; justify-items: end; align-items: center; }
+  .h-swap > * { grid-area: 1 / 1; }
+  .h-was, .h-now { transition: opacity 0.4s var(--ease-out-quart, ease); }
+  .h-now { opacity: 0; }
+  .is-changed .h-was { opacity: 0; }
+  .is-changed .h-now { opacity: 1; }
+
+  @media (min-width: 640px) {
+    .h-row { grid-template-columns: minmax(0, 1fr) auto 8rem; gap: 1.25rem; padding-block: 0.65rem; }
+    .h-track { width: 7rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .h-panel, .h-panel.is-active, .h-tab, .h-was, .h-now { transition: none; }
+  }
+</style>
