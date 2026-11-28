@@ -1,0 +1,112 @@
+---
+// Small drawn screen for each hero tile: stock rows, an automation rule firing, a KPI chart, two connected systems.
+// Decorative and sample data only; the tile text carries the meaning, so the screen is hidden from assistive tech.
+interface Props {
+  kind: "stock" | "regla" | "kpi" | "integra";
+}
+const { kind } = Astro.props;
+
+const TITLE = { stock: "Inventario", regla: "Automatización", kpi: "Ventas", integra: "Integración" } as const;
+const stock = [
+  { p: "Caja 30x40", n: 47, lvl: 26, low: true },
+  { p: "Cinta 48 mm", n: 86, lvl: 72 },
+  { p: "Film stretch", n: 60, lvl: 66 },
+];
+// Monthly sales, as a share of the tallest month.
+const bars = [52, 61, 48, 70, 66, 84];
+const MONTHS = ["J", "J", "A", "S", "O", "N"];
+---
+
+<div class="mini" aria-hidden="true">
+  <div class="mini__bar">
+    <span class="mini__t">{TITLE[kind]}</span>
+    <span class="mini__demo">Demo</span>
+  </div>
+  <div class="mini__body">
+    {kind === "stock" && (
+      <div class="m-rows">
+        {stock.map((r) => (
+          <div class="m-row">
+            <span class="m-name">{r.p}</span>
+            <span class="m-track"><span class:list={["m-fill", r.low && "is-low"]} style={`width:${r.lvl}%`} /></span>
+            <b class="m-num">{r.n}</b>
+          </div>
+        ))}
+      </div>
+    )}
+
+    {kind === "regla" && (
+      <div class="m-rule">
+        <span class="m-box"><small>Si</small>Stock bajo mínimo</span>
+        <svg class="m-arrow" viewBox="0 0 24 12" width="24" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M0 6h21M16 1l5 5-5 5" /></svg>
+        <span class="m-box"><small>Entonces</small>Avisar a compras</span>
+        <span class="m-log"><span class="m-chip">Enviado</span> 09:14 · Film stretch 50 cm</span>
+      </div>
+    )}
+
+    {kind === "kpi" && (
+      <div class="m-kpi">
+        <span class="m-kpi__t">Ventas por mes</span>
+        <div class="m-chart">
+          {bars.map((h, i) => (
+            <span class="m-col">
+              <span class:list={["m-colbar", i === bars.length - 1 && "is-now"]} style={`height:${h}%`} />
+              <small>{MONTHS[i]}</small>
+            </span>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {kind === "integra" && (
+      <div class="m-sync">
+        <span class="m-sys">Tienda online</span>
+        <span class="m-link"><span class="m-line" /><span class="m-dot" /></span>
+        <span class="m-sys m-sys--ink">Sistema de gestión</span>
+        <span class="m-log"><span class="m-chip">Sincronizado</span> Pedido #4827</span>
+      </div>
+    )}
+  </div>
+</div>
+
+<style>
+  .mini { background: #fff; color: var(--color-ink); font-size: 0.8125rem; line-height: 1.25; font-variant-numeric: tabular-nums; width: 100%; }
+  .mini__bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.35rem 0.6rem; background: var(--color-field-night); color: var(--color-paper); }
+  .mini__t { font-weight: 500; }
+  .mini__demo { padding: 0.05rem 0.4rem; font-size: 0.75rem; font-weight: 500; background: var(--color-field-lime); color: var(--color-ink); }
+  .mini__body { padding: 0.65rem; min-height: 7.5rem; display: grid; align-content: center; }
+
+  /* Stock */
+  .m-rows { display: grid; gap: 2px; }
+  .m-row { display: grid; grid-template-columns: minmax(0, 1fr) 3rem 1.75rem; align-items: center; gap: 0.5rem; padding: 0.4rem 0.5rem; background: var(--color-paper); }
+  .m-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-track { position: relative; height: 0.4rem; background: var(--color-surface-2); }
+  .m-fill { position: absolute; inset: 0 auto 0 0; background: var(--color-field-night); }
+  .m-fill.is-low { background: var(--color-accent); }
+  .m-num { text-align: right; font-weight: 600; }
+
+  /* Automation rule */
+  .m-rule { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0.5rem 0.4rem; }
+  .m-box { display: grid; gap: 0.1rem; padding: 0.4rem 0.5rem; background: var(--color-field-mist); font-weight: 500; }
+  .m-box small { font-size: 0.75rem; font-weight: 400; color: var(--color-soft); }
+  .m-arrow { color: var(--color-ink); }
+  .m-log { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; color: var(--color-soft); }
+  .m-chip { padding: 0.1rem 0.4rem; background: var(--color-field-lime); color: var(--color-ink); font-weight: 500; }
+
+  /* KPI chart */
+  .m-kpi { display: grid; gap: 0.4rem; }
+  .m-kpi__t { font-weight: 600; }
+  .m-chart { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.35rem; height: 5rem; align-items: end; border-bottom: 1px solid var(--color-surface-2); }
+  .m-col { display: grid; grid-template-rows: 1fr auto; height: 100%; align-items: end; justify-items: stretch; gap: 0.15rem; }
+  .m-colbar { display: block; background: var(--color-field-night); }
+  .m-colbar.is-now { background: var(--color-accent); }
+  .m-col small { font-size: 0.6875rem; text-align: center; color: var(--color-soft); }
+
+  /* Two connected systems */
+  .m-sync { display: grid; grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr); align-items: center; gap: 0.5rem 0.3rem; }
+  .m-sys { display: grid; place-items: center; min-height: 3rem; padding: 0.35rem; text-align: center; font-weight: 500; background: var(--color-field-mist); }
+  .m-sys--ink { background: var(--color-field-night); color: var(--color-paper); }
+  .m-link { position: relative; height: 0.5rem; }
+  .m-line { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--color-ink); }
+  .m-dot { position: absolute; left: 50%; top: 0; width: 0.5rem; height: 0.5rem; margin-left: -0.25rem; background: var(--color-accent); }
+</style>
