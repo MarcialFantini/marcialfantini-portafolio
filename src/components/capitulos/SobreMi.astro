@@ -1,22 +1,14 @@
 ---
-/* Chapter: who builds it. Interactive stack (list + media panel), optional real portrait, solo-with-collaborators block. */
-import { stock } from "../../lib/stock";
+/* Chapter: who builds it. Interactive stack (list + drawn mini-interface per area), optional real portrait,
+   solo-with-collaborators block. */
 import site from "../../data/site.json";
 import sobre from "../../data/sobre.json";
-import Video from "./Video.astro";
+import SobreStackUI from "../demos-ui/SobreStackUI.astro";
 import { cta, ctaTarget } from "../../lib/cta";
 
 // Real portrait only: set `foto` in src/data/sobre.json (or `aboutPhoto` in site.json) to a path under public/,
 // e.g. "/media/marcial-retrato.jpg". Same resolution as src/pages/sobre-mi.astro. Never a stock photo.
 const foto = sobre.foto || site.aboutPhoto || "";
-
-// One media panel per stack area, in the same order as sobre.json -> stack.
-const panels = [
-  { kind: "video", name: "teclado" },
-  { kind: "photo", photo: stock("ciclo-estanterias", 1400) },
-  { kind: "photo", photo: stock("caos-celular", 1400) },
-  { kind: "video", name: "ciclo" },
-] as const;
 ---
 
 <section id="sobre-mi" class="sm" data-field="cornflower" aria-labelledby="sobre-mi-title">
@@ -52,24 +44,12 @@ const panels = [
         </ul>
       </div>
 
+      {/* One drawn sample screen per stack area, same order as sobre.json -> stack. Decorative: the list carries the content. */}
       <div class="sm__media" data-sm data-media aria-hidden="true">
         {
-          panels.map((p, i) => (
+          sobre.stack.map((_, i) => (
             <div class={`sm__panel${i === 0 ? " is-active" : ""}`} data-i={i}>
-              {p.kind === "video" ? (
-                <Video name={p.name} class="sm__vid" />
-              ) : (
-                <img
-                  src={p.photo.src}
-                  srcset={p.photo.srcset}
-                  sizes="(min-width: 900px) 50vw, 92vw"
-                  alt=""
-                  width={p.photo.width}
-                  height={p.photo.height}
-                  loading="lazy"
-                  decoding="async"
-                />
-              )}
+              <SobreStackUI area={i} />
             </div>
           ))
         }
@@ -102,7 +82,7 @@ const panels = [
             Cuando una parte necesita a un especialista, lo convoco para esa parte y lo coordino yo. Vos hablás siempre
             conmigo: quien te escucha, te entrega y responde después es la misma persona.
           </p>
-          <a class="sm__btn" href={cta.href} {...ctaTarget}>
+          <a class="btn sm__btn" href={cta.href} {...ctaTarget}>
             <span>{cta.label}</span>
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
               <path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" />
@@ -182,8 +162,11 @@ const panels = [
 
 <style>
   .sm { padding-block: clamp(4rem, 9vw, 8rem); overflow: clip; }
-  .sm__top { display: grid; gap: 2.5rem; }
-  .sm__text { display: grid; gap: 1.6rem; align-content: start; min-width: 0; }
+  /* Mobile: the text column dissolves so the sample screen sits between the lead and the list it illustrates. */
+  .sm__top { display: grid; gap: 1.6rem; }
+  .sm__text { display: contents; }
+  .sm__stack { order: 2; }
+  .sm__media { order: 1; }
 
   .sm__title {
     font-family: var(--font-display);
@@ -231,10 +214,13 @@ const panels = [
   /* With JS only the active area keeps its detail open. */
   :global(.js) .sm__area:not(.is-active) .sm__more { display: none; }
 
-  .sm__media { position: relative; aspect-ratio: 4 / 3; order: -1; background: var(--color-ink); overflow: hidden; }
-  .sm__panel { position: absolute; inset: 0; opacity: 0; transform: scale(1.06); transition: opacity 0.7s var(--ease-out-quart), transform 1.1s var(--ease-out-quart); }
-  .sm__panel.is-active { opacity: 1; transform: none; }
-  .sm__panel img, .sm__panel :global(.vslot) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* All four screens share one grid cell: the frame takes the tallest one's height, so switching never jumps. */
+  .sm__media { display: grid; align-items: start; min-width: 0; }
+  .sm__panel {
+    grid-area: 1 / 1; min-width: 0; opacity: 0; visibility: hidden; transform: translateY(12px);
+    transition: opacity 0.45s var(--ease-out-quart), transform 0.7s var(--ease-out-quart), visibility 0s linear 0.45s;
+  }
+  .sm__panel.is-active { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
 
   .sm__bottom { display: grid; gap: 2.5rem; margin-top: clamp(3rem, 7vw, 6rem); }
   .sm__portrait { overflow: hidden; }
@@ -249,16 +235,19 @@ const panels = [
   .sm__bottom.no-photo { border-top: 3px solid var(--color-ink); padding-top: clamp(1.75rem, 4vw, 3rem); }
   .no-photo .sm__team-text h3 { font-size: clamp(2rem, 4.4vw, 3.75rem); line-height: 0.95; max-width: 22ch; }
 
-  .sm__btn {
-    display: inline-flex; align-items: center; gap: 0.7rem; min-height: 3rem; padding: 0.7rem 1.5rem;
-    background: var(--color-ink); color: var(--color-paper); font-weight: 500; font-size: var(--step-body); text-decoration: none; margin-top: 0.5rem;
-  }
-  .sm__btn svg { transition: transform 0.3s var(--ease-out-quart); }
-  .sm__btn:hover svg, .sm__btn:focus-visible svg { transform: translateX(6px); }
+  /* Shared .btn (size, type, hover lift, leaning arrow). The accent blue measures about 2.2:1 against the
+     cornflower field, below the 3:1 a control boundary needs, so it takes the site's existing treatment for a
+     button on cornflower (servicios: .sv-btn-ink): night fill, paper text, lime text on hover. */
+  .sm__btn { margin-top: 0.5rem; background: var(--color-field-night); color: var(--color-paper); }
+  .sm__btn:hover { background: var(--color-ink); color: var(--color-field-lime); }
+  .sm__btn:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
 
   @media (min-width: 900px) {
     .sm__top { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: clamp(2rem, 5vw, 5rem); align-items: start; }
-    .sm__media { order: 0; aspect-ratio: 4 / 5; position: sticky; top: 6rem; }
+    .sm__text { display: grid; gap: 1.6rem; align-content: start; min-width: 0; }
+    .sm__media { order: 0; position: sticky; top: 6rem; }
+    /* Larger type inside the drawn screens so they hold the wide column. */
+    .sm__media :global(.win) { font-size: 1rem; }
     .sm__bottom.has-photo { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: clamp(2rem, 5vw, 5rem); align-items: center; }
     /* Heading left, paragraph + action right, bottoms aligned. */
     .no-photo .sm__team-text {

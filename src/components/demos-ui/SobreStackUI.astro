@@ -1,0 +1,204 @@
+---
+/* Drawn mini-interface for one stack area of "Quién lo arma", in the shared Ventana frame.
+   Order matches src/data/sobre.json -> stack: 0 web systems, 1 data, 2 integrations, 3 automation.
+   All content is sample data (the frame shows "Demo"). Static and complete without JS. */
+import Ventana from "./Ventana.astro";
+
+interface Props {
+  area: number;
+}
+const { area } = Astro.props;
+
+const nav = ["Inicio", "Pedidos", "Stock", "Clientes", "Reportes"];
+const tiles = [
+  { n: "18", l: "pedidos hoy" },
+  { n: "5", l: "por despachar" },
+  { n: "2", l: "bajo mínimo", low: true },
+];
+const tareas = [
+  { t: "Armar pedido #1042", s: "Depósito" },
+  { t: "Reponer film stretch", s: "Compras" },
+  { t: "Llamar por saldo pendiente", s: "Ventas" },
+];
+
+const historial = [
+  { f: "Hoy 11:42", u: "Ventas", c: "Precio de lista actualizado", last: true },
+  { f: "Hoy 09:15", u: "Depósito", c: "Stock ajustado tras conteo" },
+  { f: "Ayer 17:30", u: "Admin", c: "Producto dado de alta" },
+  { f: "Ayer 10:05", u: "Ventas", c: "Descuento por volumen cargado" },
+];
+
+const agenda = [
+  { h: "08:00", t: "Resumen de ventas por email", s: "Enviado", k: "done" },
+  { h: "12:00", t: "Control de stock mínimo", s: "Alerta", k: "fire" },
+  { h: "18:00", t: "Respaldo de la base", s: "Programado", k: "wait" },
+];
+---
+
+{
+  area === 0 && (
+    <Ventana ui="sobre-web" title="Panel interno" where="Inicio" label="Ejemplo de panel interno: menú, tres indicadores del día y tareas asignadas por área">
+      <div class="web">
+        <ul class="web__nav">
+          {nav.map((n, i) => <li class:list={[i === 0 && "is-on"]}>{n}</li>)}
+        </ul>
+        <div class="web__main">
+          <div class="web__tiles">
+            {tiles.map((t) => (
+              <div class:list={["web__tile", t.low && "is-low"]}>
+                <b>{t.n}</b>
+                <span>{t.l}</span>
+              </div>
+            ))}
+          </div>
+          <div class="web__list">
+            <span class="web__h">Tareas de hoy</span>
+            {tareas.map((t) => (
+              <div class="web__row">
+                <span>{t.t}</span>
+                <span class="chip">{t.s}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Ventana>
+  )
+}
+
+{
+  area === 1 && (
+    <Ventana ui="sobre-datos" title="Historial" where="Caja 30x40 reforzada" label="Ejemplo de historial de cambios de un producto, con quién y cuándo, y el último respaldo automático">
+      <div class="dat">
+        <div class="dat__table">
+          <div class="dat__tr dat__th"><span>Cuándo</span><span>Quién</span><span>Cambio</span></div>
+          {historial.map((r) => (
+            <div class:list={["dat__tr", r.last && "is-last"]}>
+              <span class="soft">{r.f}</span>
+              <span class="chip">{r.u}</span>
+              <span>{r.c}</span>
+            </div>
+          ))}
+        </div>
+        <div class="dat__bk">
+          <span class="dat__ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12l4 4 10-10" fill="none" stroke="currentColor" stroke-width="2.5" /></svg>
+          </span>
+          <span><b>Respaldo automático</b><span class="soft"> · hoy 03:00</span></span>
+          <span class="chip chip--new">Completo</span>
+        </div>
+      </div>
+    </Ventana>
+  )
+}
+
+{
+  area === 2 && (
+    <Ventana ui="sobre-int" title="Conexión" where="Tienda web y sistema" label="Ejemplo de integración: un pedido cargado una vez en la tienda web aparece en el sistema con el stock ya descontado">
+      <div class="int">
+        <div class="int__sys">
+          <span class="int__name">Tienda web</span>
+          <div class="int__card">
+            <b>Pedido #1042</b>
+            <span class="soft">3 productos</span>
+          </div>
+        </div>
+        <div class="int__wire" aria-hidden="true"><i></i></div>
+        <div class="int__sys">
+          <span class="int__name">Tu sistema</span>
+          <div class="int__card int__card--in">
+            <b>Pedido #1042</b>
+            <span class="chip chip--new">Stock descontado</span>
+          </div>
+        </div>
+        <p class="int__note">Se carga una sola vez. Nadie lo pasa a mano.</p>
+      </div>
+    </Ventana>
+  )
+}
+
+{
+  area === 3 && (
+    <Ventana ui="sobre-auto" title="Tareas programadas" where="Hoy" label="Ejemplo de tareas programadas: un resumen enviado, un control de stock que dispara una alerta por WhatsApp y un respaldo pendiente">
+      <div class="aut">
+        <ol class="aut__list">
+          {agenda.map((a) => (
+            <li class:list={["aut__row", `is-${a.k}`]}>
+              <b class="aut__h">{a.h}</b>
+              <span>{a.t}</span>
+              <span class:list={["chip", a.k === "done" && "chip--new", a.k === "fire" && "chip--low"]}>{a.s}</span>
+            </li>
+          ))}
+        </ol>
+        <div class="aut__alert">
+          <span class="aut__via">WhatsApp · 12:00</span>
+          <b>Film stretch 50 cm bajo mínimo</b>
+          <span>Quedan 12, el mínimo es 30.</span>
+        </div>
+      </div>
+    </Ventana>
+  )
+}
+
+<style>
+  /* 0 · Web systems: internal panel */
+  .web { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+  .web__nav { list-style: none; margin: 0; padding: 2px; display: flex; gap: 2px; background: var(--color-field-mist); overflow: hidden; }
+  .web__nav li { padding: 0.35rem 0.6rem; font-weight: 500; white-space: nowrap; }
+  .web__nav li.is-on { background: var(--color-field-night); color: var(--color-paper); }
+  .web__nav li:nth-child(n + 4) { display: none; }
+  .web__main { display: grid; gap: 0.75rem; min-width: 0; }
+  .web__tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+  .web__tile { display: grid; gap: 0.15rem; padding: 0.6rem; background: var(--color-paper); }
+  .web__tile b { font-family: var(--font-display); font-weight: 600; font-size: 2rem; line-height: 0.9; }
+  .web__tile span { font-size: 0.8125rem; color: var(--color-soft); }
+  .web__tile.is-low { background: var(--color-accent); color: var(--color-accent-ink); }
+  .web__tile.is-low span { color: var(--color-accent-ink); }
+  .web__list { display: grid; gap: 2px; }
+  .web__h { font-weight: 600; padding-bottom: 0.3rem; }
+  .web__row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.5rem 0.6rem; background: var(--color-paper); font-weight: 500; }
+
+  /* 1 · Data: change history + backup marker */
+  .dat { display: grid; gap: 0.75rem; }
+  .dat__table { display: grid; gap: 2px; }
+  .dat__tr { display: grid; grid-template-columns: 5.2rem 5rem minmax(0, 1fr); align-items: center; gap: 0.6rem; padding: 0.5rem 0.6rem; background: var(--color-paper); }
+  .dat__th { background: var(--color-field-mist); font-weight: 500; padding-block: 0.35rem; }
+  .dat__tr.is-last { background: var(--color-field-lime); }
+  .dat__tr.is-last .soft { color: var(--color-ink); }
+  .dat__bk { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem; background: var(--color-field-mist); }
+  .dat__bk > span:nth-child(2) { flex: 1; min-width: 0; }
+  .dat__ico { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; flex: none; background: var(--color-field-night); color: var(--color-field-lime); }
+
+  /* 2 · Integrations: two systems, one entry */
+  .int { --wire: 2.5rem; display: grid; grid-template-columns: minmax(0, 1fr) var(--wire) minmax(0, 1fr); align-items: end; gap: 0.5rem 0; }
+  .int__sys { display: grid; gap: 0.4rem; min-width: 0; }
+  .int__name { font-weight: 600; }
+  .int__card { display: grid; gap: 0.35rem; justify-items: start; padding: 0.7rem; min-height: 4.75rem; align-content: center; background: var(--color-paper); }
+  .int__card--in { background: var(--color-field-mist); }
+  .int__wire { position: relative; align-self: end; height: 4.75rem; }
+  .int__wire::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--color-field-night); }
+  .int__wire i { position: absolute; top: calc(50% - 4px); left: 0; width: 8px; height: 8px; background: var(--color-accent); }
+  .int__note { grid-column: 1 / -1; margin: 0.4rem 0 0; padding: 0.55rem 0.7rem; background: var(--color-field-night); color: var(--color-paper); font-weight: 500; }
+  @media (prefers-reduced-motion: no-preference) {
+    .int__wire i { animation: sobre-int-run 2.4s var(--ease-out-quart) infinite; }
+  }
+  @keyframes sobre-int-run { 0% { transform: translateX(0); opacity: 0; } 15% { opacity: 1; } 70%, 100% { transform: translateX(calc(var(--wire) - 8px)); opacity: 1; } }
+
+  /* 3 · Automation: schedule that fires an alert */
+  .aut { display: grid; gap: 0.75rem; }
+  .aut__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .aut__row { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; padding: 0.55rem 0.6rem; background: var(--color-paper); font-weight: 500; }
+  .aut__h { font-weight: 600; }
+  .aut__row.is-wait { color: var(--color-soft); }
+  .aut__row.is-fire { background: var(--color-field-mist); }
+  .aut__alert { display: grid; gap: 0.2rem; padding: 0.75rem 0.8rem; background: var(--color-field-lime); color: var(--color-ink); }
+  .aut__via { font-size: 0.8125rem; font-weight: 500; }
+  .aut__alert b { font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; line-height: 1; text-transform: uppercase; }
+
+  @media (min-width: 640px) {
+    .web { grid-template-columns: 7rem minmax(0, 1fr); }
+    .web__nav { flex-direction: column; align-self: start; }
+    .web__nav li:nth-child(n + 4) { display: block; }
+    .int { --wire: 4rem; }
+  }
+</style>

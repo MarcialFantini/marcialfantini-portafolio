@@ -1,12 +1,11 @@
 ---
 /* Chapter: how the work goes. The three steps are the star: big numerals, big type, one CTA.
-   Desktop (>= 1024px wide, >= 680px tall): the stage pins for one viewport and scroll reveals the steps in order;
-   at the settled state title, steps and CTA sit together in one viewport.
-   Mobile / short viewports / no JS / reduced motion: a plain vertical sequence, nothing pinned. */
-import { stock } from "../../lib/stock";
+   Beside them, a drawn sample of the proposal the client receives at step 2.
+   No pin, no scrub: everything sits together and reveals once on entry.
+   No JS / reduced motion: fully static and complete. */
 import { cta, ctaTarget } from "../../lib/cta";
+import ProcesoPropuesta from "../demos-ui/ProcesoPropuesta.astro";
 
-const foto = stock("proceso-cuaderno", 800);
 const pasos = [
   { t: "Me contás el problema.", d: "Una charla de 30 minutos, gratis." },
   { t: "Te paso un precio cerrado.", d: "Por escrito y por etapas. Sin sorpresas." },
@@ -15,95 +14,57 @@ const pasos = [
 ---
 
 <section id="proceso" class="pr" data-field="mist" aria-labelledby="proceso-title">
-  <div class="pr__stage" data-stage>
-    <div class="wrap pr__in">
-      <h2 id="proceso-title" class="pr__title">CÓMO <small>se</small> TRABAJA</h2>
+  <div class="wrap pr__in">
+    <h2 id="proceso-title" class="pr__title">CÓMO <small>se</small> TRABAJA</h2>
 
-      <div class="pr__ph" data-ph>
-        <img
-          src={foto.src}
-          srcset={foto.srcset}
-          sizes="(min-width: 1024px) 30vw, 100vw"
-          alt={foto.alt}
-          width={foto.width}
-          height={foto.height}
-          loading="lazy"
-          decoding="async"
-        />
-      </div>
+    <ol class="pr__steps">
+      {
+        pasos.map((p, i) => (
+          <li data-step>
+            <span class="pr__n" data-n aria-hidden="true">{i + 1}</span>
+            <div class="pr__txt" data-txt>
+              <h3>{p.t}</h3>
+              <p>{p.d}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
 
-      <div class="pr__body">
-        <ol class="pr__steps">
-          {
-            pasos.map((p, i) => (
-              <li data-step>
-                <span class="pr__n" data-n aria-hidden="true">{i + 1}</span>
-                <div class="pr__txt" data-txt>
-                  <h3>{p.t}</h3>
-                  <p>{p.d}</p>
-                </div>
-              </li>
-            ))
-          }
-        </ol>
-        <a class="btn pr__cta" data-cta href={cta.href} {...ctaTarget}>{cta.label}</a>
-      </div>
+    <div class="pr__doc">
+      <ProcesoPropuesta />
+    </div>
+
+    <div class="pr__act">
+      <a class="btn pr__cta" data-cta href={cta.href} {...ctaTarget}>{cta.label}</a>
     </div>
   </div>
 </section>
 
 <script>
-  import { gsap, ScrollTrigger, onPage } from "../../scripts/motion";
+  import { gsap, ScrollTrigger, onPage, reduced } from "../../scripts/motion";
 
   onPage(() => {
     const root = document.querySelector<HTMLElement>("#proceso");
-    if (!root) return;
+    if (!root || reduced()) return;
     const ctx = gsap.context(() => {
-      const mm = gsap.matchMedia();
-      const stage = root.querySelector<HTMLElement>("[data-stage]")!;
       const steps = gsap.utils.toArray<HTMLElement>("[data-step]", root);
-      const photo = root.querySelector<HTMLElement>("[data-ph]")!;
-      const cta = root.querySelector<HTMLElement>("[data-cta]")!;
-      const motion = "(prefers-reduced-motion: no-preference)";
+      const doc = root.querySelector<HTMLElement>("[data-doc]");
+      const cta = root.querySelector<HTMLElement>("[data-cta]");
 
-      // Desktop: pin for one viewport; the reveal starts a little before the pin so step 1 is never missing on arrival.
-      mm.add(`(min-width: 1024px) and (min-height: 680px) and ${motion}`, () => {
-        root.classList.add("is-live");
-
-        ScrollTrigger.create({ trigger: stage, start: "top top", end: "+=100%", pin: true, anticipatePin: 1 });
-
-        // 1.45 timeline units = 1.45 viewports of scroll: 0.45 on the way in, 1 while pinned.
-        const tl = gsap.timeline({
-          defaults: { ease: "power3.out" },
-          scrollTrigger: { trigger: stage, start: "top 45%", end: "+=145%", scrub: 0.6 },
-        });
-        tl.fromTo(photo, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.45, ease: "power2.inOut" }, 0);
-        tl.fromTo(photo.querySelector("img"), { scale: 1.15 }, { scale: 1, duration: 0.6, ease: "none" }, 0);
-
-        const starts = [0.1, 0.55, 0.9];
-        steps.forEach((li, i) => {
-          const at = starts[i] ?? 0.9;
-          tl.fromTo(li.querySelector("[data-n]"), { scale: 0.4, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.2, ease: "back.out(1.6)" }, at);
-          tl.fromTo(li.querySelector("[data-txt]"), { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.28 }, at + 0.03);
-          // Connector down to the next step grows once this one has landed
-          if (i < steps.length - 1) tl.fromTo(li, { "--k": 0 }, { "--k": 1, duration: 0.2, ease: "none" }, at + 0.22);
-        });
-        tl.fromTo(cta, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.15 }, 1.2);
-        tl.to({}, { duration: 0.1 }, 1.35); // hold on the settled state
-
-        return () => root.classList.remove("is-live");
+      // One reveal when the chapter enters; it never replays and never holds the scroll.
+      const tl = gsap.timeline({
+        defaults: { ease: "power4.out" },
+        scrollTrigger: { trigger: root, start: "top 70%", once: true },
       });
-
-      // Everything else with motion allowed: each step rises as it enters, no pin.
-      mm.add(`${motion} and (max-width: 1023px), ${motion} and (max-height: 679px)`, () => {
-        steps.forEach((li) => {
-          const st = { trigger: li, start: "top 85%", once: true };
-          gsap.from(li.querySelector("[data-n]"), { scale: 0.4, autoAlpha: 0, duration: 0.6, ease: "back.out(1.6)", scrollTrigger: st });
-          gsap.from(li.querySelector("[data-txt]"), { y: 28, autoAlpha: 0, duration: 0.8, ease: "power4.out", delay: 0.08, scrollTrigger: st });
-          gsap.fromTo(li, { "--k": 0 }, { "--k": 1, duration: 0.6, ease: "power2.out", delay: 0.3, scrollTrigger: st });
-        });
-        gsap.from(cta, { y: 20, autoAlpha: 0, duration: 0.7, ease: "power4.out", scrollTrigger: { trigger: cta, start: "top 92%", once: true } });
+      steps.forEach((li, i) => {
+        const at = i * 0.14;
+        tl.from(li.querySelector("[data-n]"), { scale: 0.4, autoAlpha: 0, duration: 0.55, ease: "back.out(1.6)" }, at);
+        tl.from(li.querySelector("[data-txt]"), { y: 24, autoAlpha: 0, duration: 0.8 }, at + 0.05);
+        if (i < steps.length - 1) tl.fromTo(li, { "--k": 0 }, { "--k": 1, duration: 0.45, ease: "power2.out" }, at + 0.25);
       });
+      if (doc) tl.from(doc, { y: 32, autoAlpha: 0, duration: 0.9 }, 0.1);
+      if (cta) tl.from(cta, { y: 16, autoAlpha: 0, duration: 0.6 }, 0.45);
 
       // Chapters can be created out of DOM order; keep refresh order by position so earlier pins are measured first.
       ScrollTrigger.sort();
@@ -116,10 +77,10 @@ const pasos = [
   .pr {
     --tile: clamp(3.5rem, 2.5rem + 3vw, 5.5rem);
     --gap: clamp(1.75rem, 1.2rem + 1.6vw, 2.25rem);
+    padding-block: clamp(4rem, 9vw, 6rem);
     overflow-x: clip;
   }
 
-  .pr__stage { padding-block: clamp(4rem, 9vw, 6rem); }
   .pr__in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
 
   .pr__title {
@@ -132,11 +93,6 @@ const pasos = [
     margin: 0;
   }
   .pr__title small { font-family: var(--font-sans); font-weight: 400; font-size: 0.32em; text-transform: none; letter-spacing: 0; }
-
-  .pr__ph { position: relative; overflow: hidden; aspect-ratio: 3 / 2; }
-  .pr__ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-
-  .pr__body { display: grid; gap: var(--gap); justify-items: start; }
 
   .pr__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--gap); width: 100%; }
   .pr__steps li {
@@ -189,28 +145,23 @@ const pasos = [
   .pr__cta { width: 100%; min-height: 3.5rem; padding-block: 0.75rem; text-align: center; }
 
   @media (min-width: 640px) {
-    .pr__cta { width: auto; margin-left: calc(var(--tile) + clamp(1rem, 2vw, 1.5rem)); }
+    .pr__doc { max-width: 34rem; }
+    .pr__cta { width: auto; }
   }
 
-  /* Wide: title across the top, the notebook on the left, the steps on the right */
+  /* Wide: title across the top, the proposal on the left, steps and action on the right */
   @media (min-width: 1024px) {
     .pr__in {
-      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-      grid-template-areas: "title title" "photo body";
-      column-gap: clamp(2rem, 4vw, 3.5rem);
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      grid-template-areas: "title title" "doc steps" "doc act";
+      grid-template-rows: auto auto 1fr;
+      column-gap: clamp(2.5rem, 5vw, 4.5rem);
       row-gap: clamp(1.5rem, 3vw, 2.5rem);
-      width: 100%;
     }
     .pr__title { grid-area: title; }
-    .pr__ph { grid-area: photo; aspect-ratio: auto; min-height: 18rem; }
-    .pr__body { grid-area: body; }
+    .pr__doc { grid-area: doc; max-width: none; }
+    .pr__steps { grid-area: steps; }
+    .pr__act { grid-area: act; padding-left: calc(var(--tile) + clamp(1rem, 2vw, 1.5rem)); }
+    .pr__txt h3 { font-size: clamp(2rem, 1rem + 2.2vw, 3rem); }
   }
-
-  /* Live (pinned) mode, enabled from JS: everything is sized against the viewport height so it frames whole */
-  .is-live { --tile: min(5.5rem, 11svh); --gap: min(2.25rem, 3.6svh); }
-  .is-live .pr__stage { height: 100svh; padding-block: 2rem; display: grid; align-items: center; }
-  .is-live .pr__in { row-gap: min(2.5rem, 4svh); }
-  .is-live .pr__title { font-size: min(8rem, 9vw, 15svh); }
-  .is-live .pr__ph { min-height: 0; }
-  .is-live .pr__txt h3 { font-size: min(3.5rem, 3.6vw, 6.2svh); }
 </style>
